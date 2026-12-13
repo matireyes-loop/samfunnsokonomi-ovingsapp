@@ -112,9 +112,9 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;b
   <div class="answers" id="answers"></div>
   <div class="feedback" id="feedback"></div>
   <div class="controls">
-   <button class="btn" id="previousButton" onclick="previousQuestion()">← Forrige oppgave</button>
-   <button class="btn primary" id="nextButton" onclick="nextQuestion()" disabled>Neste oppgave →</button>
-  </div>
+    <button class="btn" id="previousButton" onclick="previousQuestion()" disabled>← Forrige oppgave</button>
+    <button class="btn primary" id="nextButton" onclick="nextQuestion()" disabled>Neste oppgave →</button>
+   </div>
  </div>
 </section>
 
@@ -145,7 +145,7 @@ const $=id=>document.getElementById(id);
 const BOOK_KEY="samfunnsokonomi-marked-v1";
 let bookmarks=load(BOOK_KEY,[]), queue=[], pos=0, answered=false, right=0, attempted=0, sessionTitle="";
 function load(k,fallback){try{return JSON.parse(localStorage.getItem(k)||"null")??fallback}catch(e){return fallback}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Lagringsplassen på enheten er full. Prøv et mindre bilde.")}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Lagringsplassen på enheten er full.")}}
 function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
 function goHome(){show("home")}
 function openBookmarks(){renderBookmarks();show("bookmarks")}
@@ -174,7 +174,8 @@ function renderQuestion(){
  $("feedback").className="feedback";$("feedback").innerHTML="";
  $("nextButton").disabled=true;
  $("nextButton").textContent=pos===queue.length-1?"Se resultat →":"Neste oppgave →";
- $("previousButton").disabled=pos===0;
+  $("previousButton").disabled=pos===0;
+ 
  let distractors=data.map((x,j)=>({x,j})).filter(v=>v.j!==i && v.x[2]!==d[2]).sort(()=>Math.random()-.5).slice(0,3);
  let choices=[{text:d[2],correct:true},...distractors.map(v=>({text:v.x[2],correct:false}))].sort(()=>Math.random()-.5);
  $("answers").innerHTML="";
@@ -198,7 +199,7 @@ function makeMemory(d){
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function previousQuestion(){
- if(pos>0){pos--;renderQuestion();}
+  if(pos>0){pos--;renderQuestion();}
 }
 function nextQuestion(){
  if(!answered)return;
