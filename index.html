@@ -109,15 +109,10 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;b
   <div class="progress"><span id="bar"></span></div>
   <div class="topic" id="topicLabel">Tema</div>
   <div class="question" id="questionText"></div>
-  <div class="imagebox">
-   <strong>Eksempelbilde til spørsmålet</strong>
-   <p>Legg til ditt eget bilde fra kamerarullen eller filene dine. Bildet lagres på denne enheten.</p>
-   <input type="file" id="imageInput" accept="image/*">
-   <img id="questionImage" alt="Eget eksempelbilde" class="hidden">
-  </div>
   <div class="answers" id="answers"></div>
   <div class="feedback" id="feedback"></div>
   <div class="controls">
+   <button class="btn" id="previousButton" onclick="previousQuestion()">← Forrige oppgave</button>
    <button class="btn primary" id="nextButton" onclick="nextQuestion()" disabled>Neste oppgave →</button>
   </div>
  </div>
@@ -179,9 +174,7 @@ function renderQuestion(){
  $("feedback").className="feedback";$("feedback").innerHTML="";
  $("nextButton").disabled=true;
  $("nextButton").textContent=pos===queue.length-1?"Se resultat →":"Neste oppgave →";
- 
- let img=images[i];if(img){$("questionImage").src=img;$("questionImage").classList.remove("hidden")}else{$("questionImage").removeAttribute("src");$("questionImage").classList.add("hidden")}
- $("imageInput").value="";
+ $("previousButton").disabled=pos===0;
  let distractors=data.map((x,j)=>({x,j})).filter(v=>v.j!==i && v.x[2]!==d[2]).sort(()=>Math.random()-.5).slice(0,3);
  let choices=[{text:d[2],correct:true},...distractors.map(v=>({text:v.x[2],correct:false}))].sort(()=>Math.random()-.5);
  $("answers").innerHTML="";
@@ -204,6 +197,9 @@ function makeMemory(d){
  return s.length>145?s.slice(0,142).replace(/\s+\S*$/,"")+"…":s;
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function previousQuestion(){
+ if(pos>0){pos--;renderQuestion();}
+}
 function nextQuestion(){
  if(!answered)return;
  if(pos<queue.length-1){pos++;renderQuestion();return}
@@ -213,7 +209,6 @@ function toggleBookmark(){
  let i=queue[pos];if(bookmarks.includes(i))bookmarks=bookmarks.filter(x=>x!==i);else bookmarks.push(i);
  save(BOOK_KEY,bookmarks);$("markButton").textContent=bookmarks.includes(i)?"★ Fjern markering":"☆ Marker som vanskelig";
 }
-
 function renderBookmarks(){
  let el=$("bookmarkList");el.innerHTML="";
  $("practiceBookmarks").disabled=!bookmarks.length;
